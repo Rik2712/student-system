@@ -21,7 +21,7 @@ def save_students(students):
 @app.route("/")
 def index():
     students = load_students()
-    return render_template("index.html", students=students)
+    return render_template("index.html", students=students, search_group="")
 
 
 @app.route("/add", methods=["POST"])
@@ -34,6 +34,24 @@ def add():
     })
     save_students(students)
     return redirect(url_for("index"))
+
+
+@app.route("/delete/<int:index>", methods=["POST"])
+def delete(index):
+    students = load_students()
+    if 0 <= index < len(students):
+        students.pop(index)
+        save_students(students)
+    return redirect(url_for("index"))
+
+
+@app.route("/search")
+def search():
+    group = request.args.get("group", "")
+    students = load_students()
+    if group:
+        students = [s for s in students if group.lower() in s["group"].lower()]
+    return render_template("index.html", students=students, search_group=group)
 
 
 if __name__ == "__main__":
